@@ -543,3 +543,31 @@ body.nav-active .side-nav li:nth-child(6){transition-delay:.65s}
 @media (max-width:1199px){.svc-cards.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:991px){.svc-cards.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}.svc-head h2{font-size:32px}}
 @media (max-width:640px){.svc-cards.cols-4,.svc-cards.cols-3{grid-template-columns:1fr}}
+
+/* =========================================================
+   OUR WORK — clean full-width row (no clipped cards)
+   ========================================================= */
+.work-band{background:#fff}
+.work-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.work-head h2,.work-head h3{font-size:38px;line-height:1.2;margin:0 0 10px}
+.work-head p{color:var(--text);font-size:16px;max-width:560px}
+.work-head .carousel-nav{margin:0}
+.work-carousel{padding:10px 0 30px;margin:0 -12px}
+.work-carousel .slide{flex:0 0 33.3333%;padding:0 12px;transform:none!important;opacity:1!important}
+.work-carousel .work-card{display:flex;flex-direction:column;border:1px solid #e3eaef;border-radius:14px;box-shadow:none;transition:transform .35s,box-shadow .35s}
+.work-carousel .work-card:hover{transform:translateY(-6px);box-shadow:0 22px 40px -18px rgba(9,31,67,.22)}
+.work-carousel .work-card .thumb{border-bottom:1px solid #edf1f4}
+.work-carousel .work-card .body{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
+.work-carousel .work-card .tag{align-self:flex-start;margin-top:auto}
+@media (max-width:991px){.work-carousel .slide{flex-basis:50%}.work-head h2,.work-head h3{font-size:32px}}
+@media (max-width:640px){.work-carousel .slide{flex-basis:100%}}
+
+/* =========================================================
+   FOOTER — full-width layout on desktop
+   ========================================================= */
+.site-footer .container{max-width:1400px;padding-left:max(24px,4vw);padding-right:max(24px,4vw)}
+@media (min-width:992px){.site-footer .grid{grid-template-columns:1.3fr 1fr 1fr;gap:clamp(40px,6vw,110px)}}
+.footer-bar{padding:18px 0}
+.footer-bar .container{display:flex;justify-content:space-between;align-items:center;gap:10px 30px;flex-wrap:wrap}
+@media (max-width:767px){.footer-bar .container{justify-content:center;text-align:center}}
+@media (max-width:767px){.footer-bar{padding-bottom:90px}}

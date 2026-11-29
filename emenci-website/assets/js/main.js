@@ -103,11 +103,11 @@
     originals.slice().reverse().forEach(function (s) { var c = s.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.insertBefore(c, track.firstChild); });
     var slides = track.children;
     var index = n; // first real slide
-    function perView() { return Math.round(root.clientWidth / slides[0].getBoundingClientRect().width) || 1; }
+    function perView() { return Math.round(root.clientWidth / slides[0].offsetWidth) || 1; }
     function go(i, animate) {
       index = i;
       track.style.transition = animate === false ? "none" : "";
-      var w = slides[0].getBoundingClientRect().width;
+      var w = slides[0].offsetWidth;
       track.style.transform = "translateX(" + (-index * w) + "px)";
       if (centre) {
         var mid = index + Math.floor(perView() / 2);
@@ -140,6 +140,8 @@
       sx = null;
     });
     window.addEventListener("resize", function () { go(index, false); });
+    window.addEventListener("load", function () { go(index, false); });
+    if ("ResizeObserver" in window) new ResizeObserver(function () { go(index, false); }).observe(root);
     go(index, false);
     restart();
   });
