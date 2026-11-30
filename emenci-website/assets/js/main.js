@@ -14,7 +14,7 @@
     setTimeout(function () { rocket && rocket.classList.add("shake"); }, 300);
     setTimeout(function () { rocket && rocket.classList.remove("shake"); rocket && rocket.classList.add("launch"); }, 900);
     setTimeout(function () { smoke && smoke.classList.add("fill"); }, 1100);
-    setTimeout(function () { pre.classList.add("done"); body.classList.remove("no-scroll"); document.dispatchEvent(new Event("emenci:ready")); }, 2300);
+    setTimeout(function () { pre.classList.add("done"); body.classList.remove("no-scroll"); }, 2300);
   }
   if (pre) body.classList.add("no-scroll");
   if (document.readyState === "complete") runLoader();
@@ -150,7 +150,7 @@
   var cv = document.getElementById("particles");
   if (cv && !reduce) {
     var ctx = cv.getContext("2d"), parts = [], W, H, dpr = window.devicePixelRatio || 1;
-    var cols = document.body.classList.contains("dark-hero") ? ["#C7F4FF", "#29ABE2", "#5fdcf7", "#ffffff", "#0D7BDB"] : ["#29ABE2", "#1A6C8B", "#0D7BDB", "#9fe6fb", "#181C23"];
+    var cols = ["#29ABE2", "#1A6C8B", "#0D7BDB", "#9fe6fb", "#181C23"];
     function size() { W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); window.addEventListener("resize", size);
     var count = Math.min(26, Math.floor(W / 50));
