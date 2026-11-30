@@ -37,7 +37,6 @@
   /* ---------- Slide-in side navigation ---------- */
   function toggleNav(open) {
     body.classList.toggle("nav-active", open);
-    if (window.__lenis) { open ? window.__lenis.stop() : window.__lenis.start(); }
     var btn = document.querySelector(".menu-open");
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
@@ -50,7 +49,7 @@
   if (sd) sd.addEventListener("click", function (e) {
     e.preventDefault();
     var t = document.querySelector(sd.getAttribute("href"));
-    if (t) { if (window.__lenis) window.__lenis.scrollTo(t, { offset: -70 }); else window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 70, behavior: "smooth" }); }
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 70, behavior: "smooth" });
   });
 
   /* ---------- WOW-style reveal on scroll ---------- */
@@ -189,88 +188,3 @@
   /* year */
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
-
-/* ---------- Smooth scroll (Lenis) + layered parallax hero (GSAP ScrollTrigger) ---------- */
-(function () {
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hasGsap = window.gsap && window.ScrollTrigger;
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
-
-  // Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync
-  if (!reduce && window.Lenis) {
-    var lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-    window.__lenis = lenis;
-    if (hasGsap) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
-    }
-    if (document.body.classList.contains("no-scroll")) {
-      lenis.stop();
-      document.addEventListener("emenci:ready", function () { lenis.start(); });
-      setTimeout(function () { lenis.start(); }, 5000);
-    }
-    // in-page anchor links glide too
-    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-      if (a.classList.contains("scroll-down")) return;
-      a.addEventListener("click", function (e) {
-        var id = a.getAttribute("href"); if (id.length < 2) return;
-        var t = document.querySelector(id); if (!t) return;
-        e.preventDefault(); lenis.scrollTo(t, { offset: -80 });
-      });
-    });
-  }
-
-  var hero = document.querySelector(".px-hero");
-  if (!hero || reduce || !hasGsap) return;
-  var desktop = window.matchMedia("(min-width: 992px)");
-
-  // 1) Mouse depth: every .px-m[data-depth] follows the cursor by its depth
-  var movers = Array.prototype.slice.call(hero.querySelectorAll(".px-m[data-depth]")).map(function (el) {
-    var d = parseFloat(el.getAttribute("data-depth")) || 10;
-    return { d: d, x: gsap.quickTo(el, "x", { duration: 1.1, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: 1.1, ease: "power3" }) };
-  });
-  hero.addEventListener("mousemove", function (e) {
-    if (!desktop.matches) return;
-    var r = hero.getBoundingClientRect();
-    var nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
-    movers.forEach(function (m) { m.x(-nx * m.d); m.y(-ny * m.d * 0.6); });
-  });
-  hero.addEventListener("mouseleave", function () { movers.forEach(function (m) { m.x(0); m.y(0); }); });
-
-  // 2) Intro: layers rise into place once the loader lifts (transform only, text stays visible)
-  function intro() {
-    gsap.from(".px-device", { yPercent: 18, duration: 1.6, ease: "expo.out" });
-    gsap.from(".px-card", { y: 80, scale: 0.9, duration: 1.4, ease: "expo.out", stagger: 0.08, delay: 0.1 });
-    gsap.from(".px-grid", { yPercent: 12, duration: 1.8, ease: "expo.out" });
-  }
-  if (document.getElementById("preloader")) document.addEventListener("emenci:ready", intro, { once: true }); else intro();
-
-  // 3) Scroll: pin the hero and move each layer at its own speed (desktop)
-  ScrollTrigger.matchMedia({
-    "(min-width: 992px)": function () {
-      var tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: hero, start: "top top", end: "+=110%", scrub: 0.6, pin: true, anticipatePin: 1 }
-      });
-      tl.to(".px-sky", { yPercent: 6, scale: 1.06 }, 0)
-        .to(".px-far", { yPercent: 14, scale: 1.1 }, 0)
-        .to(".px-grid", { yPercent: 22, scale: 1.15 }, 0)
-        .to(".px-text", { yPercent: -28, autoAlpha: 0, scale: 0.94 }, 0)
-        .to(".px-device", { yPercent: -26, scale: 1.12 }, 0)
-        .to(".card-browser", { xPercent: -80, yPercent: -120, rotate: -8 }, 0)
-        .to(".card-video", { xPercent: 80, yPercent: -150, rotate: 8 }, 0)
-        .to(".card-palette", { xPercent: 70, yPercent: -180, rotate: 10, autoAlpha: 0 }, 0)
-        .to(".card-stat", { xPercent: -90, yPercent: -200, autoAlpha: 0 }, 0)
-        .to(".px-hero .scroll-down", { autoAlpha: 0, duration: 0.2 }, 0);
-    },
-    "(max-width: 991px)": function () {
-      gsap.to(".px-text", { yPercent: -12, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-      gsap.to(".px-device", { yPercent: -8, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-    }
-  });
-  window.addEventListener("load", function () { ScrollTrigger.refresh(); });
-})();
-
